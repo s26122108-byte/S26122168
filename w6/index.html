@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SUPER SAIYAN BLUE // 神之領域二選一對決</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Noto+Sans+TC:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ssb-cyan: #00f0ff;
+      --ssb-blue: #0066ff;
+      --ssb-deep: #030b1c;
+      --ssb-gold: #ffcc00;
+    }
+
+    body {
+      background-color: var(--ssb-deep);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 140, 255, 0.28) 0%, transparent 60%),
+        radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.15) 0%, transparent 50%),
+        linear-gradient(180deg, #020814 0%, #061530 50%, #020814 100%);
+      color: #e6f7ff;
+      font-family: 'Noto Sans TC', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-saiyan {
+      font-family: 'Orbitron', 'Black Ops One', 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.05em;
+    }
+
+    /* 超級賽亞人藍氣場邊框與發光特效 */
+    .ssb-aura-box {
+      background: rgba(6, 20, 46, 0.85);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 20px rgba(0, 136, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .ssb-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(10, 30, 68, 0.9), rgba(4, 14, 34, 0.95));
+      border: 2px solid rgba(0, 240, 255, 0.35);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ssb-card:hover {
+      border-color: var(--ssb-cyan);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.55), inset 0 0 18px rgba(0, 170, 255, 0.3);
+      transform: translateY(-3px);
+    }
+
+    /* 氣焰粒子流動動畫 */
+    @keyframes kiPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), 0 0 30px rgba(0, 102, 255, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(0, 240, 255, 0.8), 0 0 45px rgba(0, 102, 255, 0.5); }
+    }
+
+    .ki-glow {
+      animation: kiPulse 2.2s infinite ease-in-out;
+    }
+
+    /* 龜派氣功 / 能量條填充 */
+    .energy-bar-fill {
+      background: linear-gradient(90deg, #0055ff, #00d9ff, #ffffff);
+      box-shadow: 0 0 12px #00f0ff;
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 戰力探測器網格背景 */
+    .scouter-grid {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+    }
+
+    /* 隱藏原生 file input */
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body class="scouter-grid relative pb-16">
+
+  <!-- 右上角隱藏管理員彩蛋（神之領域按鈕） -->
+  <button id="adminEggBtn" title="神之領域・提前開票" 
+    class="fixed top-3 right-3 z-50 w-9 h-9 rounded-full bg-cyan-950/60 border border-cyan-400/30 flex items-center justify-center text-cyan-300/60 hover:text-cyan-200 hover:border-cyan-300 hover:scale-110 transition-all cursor-pointer">
+    <!-- 龍珠四星球極簡圖示 -->
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="12" cy="8" r="1.3"/><circle cx="9" cy="13" r="1.3"/>
+      <circle cx="15" cy="13" r="1.3"/><circle cx="12" cy="16.5" r="1.3"/>
+    </svg>
+  </button>
+
+  <!-- 頂部導覽與戰力標題 -->
+  <header class="pt-7 pb-4 px-4 text-center relative">
+    <div class="inline-block px-3 py-1 mb-2 rounded-full border border-cyan-400/50 bg-cyan-950/70 text-cyan-300 text-xs font-saiyan tracking-widest uppercase">
+      SUPER SAIYAN GOD SUPER SAIYAN // BATTLE ARENA
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-300 to-blue-500 drop-shadow-[0_0_15px_rgba(0,240,255,0.6)]">
+      神之氣・二選一決鬥場
+    </h1>
+    <p id="modeIndicator" class="text-xs text-cyan-200/70 mt-1">
+      正在初始化戰力探測器...
+    </p>
+
+    <!-- CodePen 專用快速測試切換列（方便在單一預覽視窗切換 建立模式 / 投票模式） -->
+    <div class="max-w-md mx-auto mt-4 flex items-center justify-center gap-2 text-xs">
+      <button onclick="switchView('create')" id="tabCreate"
+        class="px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-500/20 text-cyan-200 font-bold transition">
+        ⚡ 發起新對決
+      </button>
+      <button onclick="promptLoadPoll()" id="tabVote"
+        class="px-3 py-1.5 rounded-lg border border-cyan-400/30 bg-slate-900/70 text-cyan-400/80 hover:border-cyan-400 transition">
+        🔍 輸入 Poll ID 進入投票
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 mt-2">
+
+    <!-- ==================== 視圖 1：建立投票（拍照上傳） ==================== -->
+    <section id="createView" class="ssb-aura-box rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-cyan-500/30 pb-3 mb-5">
+        <h2 class="text-lg font-bold text-cyan-300 flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+          設定對決題目與選手照片
+        </h2>
+        <span class="text-xs font-saiyan text-cyan-400/70">1:1 AUTO-CROP</span>
+      </div>
+
+      <!-- 題目輸入 -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold text-cyan-200 uppercase tracking-wider mb-1.5">
+          對決主題（例如：今天午餐吃哪一間？ / 社團海報選哪張？）
+        </label>
+        <input type="text" id="pollTitle" placeholder="輸入你的二選一難題..."
+          class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-cyan-500/40 text-white placeholder-cyan-700 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/30 transition" />
+      </div>
+
+      <!-- 雙照片拍照/上傳區 (1:1 正方形) -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-5">
+        <!-- 選手 A -->
+        <div>
+          <div class="text-center font-saiyan text-sm font-bold text-cyan-300 mb-1.5">OPTION A</div>
+          <label for="inputImgA" class="ssb-card aspect-square rounded-xl flex flex-col items-center justify-center cursor-pointer overflow-hidden group">
+            <img id="previewA" class="hidden w-full h-full object-cover" alt="選手 A 預覽" />
+            <div id="placeholderA" class="text-center p-3">
+              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 group-hover:scale-110 transition">
+                📷
+              </div>
+              <p class="text-xs font-bold text-cyan-100">點擊拍照 / 選圖</p>
+              <p class="text-[10px] text-cyan-400/70 mt-0.5">自動裁切 1:1</p>
+            </div>
+          </label>
+          <input type="file" id="inputImgA" accept="image/*" capture="environment" onchange="handleImageSelect(event, 'A')" />
+        </div>
+
+        <!-- 選手 B -->
+        <div>
+          <div class="text-center font-saiyan text-sm font-bold text-blue-300 mb-1.5">OPTION B</div>
+          <label for="inputImgB" class="ssb-card aspect-square rounded-xl flex flex-col items-center justify-center cursor-pointer overflow-hidden group">
+            <img id="previewB" class="hidden w-full h-full object-cover" alt="選手 B 預覽" />
+            <div id="placeholderB" class="text-center p-3">
+              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-blue-500/20 border border-blue-400/50 flex items-center justify-center text-blue-300 group-hover:scale-110 transition">
+                📷
+              </div>
+              <p class="text-xs font-bold text-cyan-100">點擊拍照 / 選圖</p>
+              <p class="text-[10px] text-cyan-400/70 mt-0.5">自動裁切 1:1</p>
+            </div>
+          </label>
+          <input type="file" id="inputImgB" accept="image/*" capture="environment" onchange="handleImageSelect(event, 'B')" />
+        </div>
+      </div>
+
+      <!-- 截止時間設定 -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold text-cyan-200 uppercase tracking-wider mb-1.5">
+          開票截止時間（時間一到自動鎖定並公布戰果）
+        </label>
+        <input type="datetime-local" id="pollDeadline"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/40 text-cyan-100 focus:outline-none focus:border-cyan-300 transition" />
+      </div>
+
+      <!-- 送出按鈕 -->
+      <button id="createBtn" onclick="createPoll()"
+        class="w-full py-3.5 rounded-xl font-black text-base tracking-wider text-slate-950 bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 hover:brightness-110 active:scale-[0.99] transition ki-glow cursor-pointer">
+        🔥 凝聚神之氣・建立專屬投票
+      </button>
+    </section>
+
+    <!-- ==================== 視圖 2：投票與開票戰場 ==================== -->
+    <section id="voteView" class="hidden space-y-4">
+      
+      <!-- 頂部狀態與倒數計時器 -->
+      <div class="ssb-aura-box rounded-2xl p-4 text-center relative overflow-hidden">
+        <div id="statusBadge" class="inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 border border-cyan-400 text-cyan-300 mb-2">
+          ⚡ 激戰投票中
+        </div>
+        <h2 id="displayTitle" class="text-xl sm:text-2xl font-black text-white mb-2">
+          載入對決主題中...
+        </h2>
+        
+        <!-- 倒數計時顯示 -->
+        <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl py-2 px-3 inline-flex items-center gap-2">
+          <span class="text-xs text-cyan-400 font-bold">距離開票：</span>
+          <span id="countdownTimer" class="font-saiyan text-base sm:text-lg font-black text-cyan-200 tracking-wider">
+            -- : -- : --
+          </span>
+        </div>
+      </div>
+
+      <!-- A / B 對決卡片區 -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 relative">
+        <!-- 中央 VS 徽章 -->
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-950 border-2 border-cyan-300 flex items-center justify-center font-saiyan font-black text-sm text-cyan-300 shadow-[0_0_20px_#00f0ff]">
+          VS
+        </div>
+
+        <!-- 選手 A 卡片 -->
+        <div id="cardA" onclick="castVote('A')" class="ssb-card rounded-2xl p-2.5 cursor-pointer flex flex-col">
+          <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-900 mb-2.5">
+            <img id="voteImgA" src="" alt="Option A" class="w-full h-full object-cover" />
+            <div id="winnerTagA" class="hidden absolute top-2 left-2 px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-saiyan font-black text-xs shadow-lg">
+              👑 WINNER
+            </div>
+          </div>
+          <button id="btnVoteA" class="w-full py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 font-bold text-sm hover:bg-cyan-400 hover:text-slate-950 transition">
+            投給 A 選手
+          </button>
+          <!-- 開票結果條（開票後顯示） -->
+          <div id="resultBoxA" class="hidden mt-2">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-cyan-300" id="percentA">0%</span>
+              <span class="text-cyan-100" id="countA">0 票</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/30">
+              <div id="barA" class="energy-bar-fill h-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 選手 B 卡片 -->
+        <div id="cardB" onclick="castVote('B')" class="ssb-card rounded-2xl p-2.5 cursor-pointer flex flex-col">
+          <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-900 mb-2.5">
+            <img id="voteImgB" src="" alt="Option B" class="w-full h-full object-cover" />
+            <div id="winnerTagB" class="hidden absolute top-2 right-2 px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-saiyan font-black text-xs shadow-lg">
+              👑 WINNER
+            </div>
+          </div>
+          <button id="btnVoteB" class="w-full py-2 rounded-lg bg-blue-500/20 border border-blue-400/60 text-blue-200 font-bold text-sm hover:bg-blue-400 hover:text-slate-950 transition">
+            投給 B 選手
+          </button>
+          <!-- 開票結果條（開票後顯示） -->
+          <div id="resultBoxB" class="hidden mt-2">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-blue-300" id="percentB">0%</span>
+              <span class="text-blue-100" id="countB">0 票</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-blue-500/30">
+              <div id="barB" class="energy-bar-fill h-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 專屬分享連結區塊 -->
+      <div class="ssb-aura-box rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="truncate">
+            <p class="text-[11px] text-cyan-400 font-bold">專屬戰場連結（傳給好友投票）</p>
+            <p id="shareUrlText" class="text-xs text-slate-300 truncate font-mono mt-0.5">https://...</p>
+          </div>
+          <button onclick="copyShareUrl()" class="shrink-0 px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-200 text-xs font-bold hover:bg-cyan-400 hover:text-slate-950 transition cursor-pointer">
+            📋 複製連結
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 全螢幕能量讀取遮罩 -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center">
+    <div class="w-16 h-16 rounded-full border-4 border-cyan-500/30 border-t-cyan-300 animate-spin mb-4 shadow-[0_0_25px_#00f0ff]"></div>
+    <p id="loadingText" class="text-cyan-300 font-bold tracking-widest animate-pulse">正在將氣傳送至界王星雲端...</p>
+  </div>
+
+  <!-- 隱藏的 Canvas 用於 1:1 裁切與 800px 壓縮 -->
+  <canvas id="cropCanvas" width="800" height="800" class="hidden"></canvas>
+
+  <script>
+    // =========================================================================
+    // ★ 請在此貼上你部署好的 Google Apps Script Web App 網址 ★
+    // 若留空，系統將自動啟動「CodePen 本地模擬展示模式」，方便直接測試 UI 與互動！
+    // =========================================================================
+    const GAS_API_URL = ""; 
+
+    // 全域狀態管理
+    let state = {
+      imgA: null, // Base64
+      imgB: null, // Base64
+      currentPollId: null,
+      pollData: null,
+      timerInterval: null,
+      hasVoted: false
+    };
+
+    // 初始化頁面
+    window.addEventListener('DOMContentLoaded', () => {
+      // 設定預設截止時間為 1 小時後
+      const defaultDeadline = new Date(Date.now() + 60 * 60 * 1000);
+      defaultDeadline.setMinutes(defaultDeadline.getMinutes() - defaultDeadline.getTimezoneOffset());
+      document.getElementById('pollDeadline').value = defaultDeadline.toISOString().slice(0, 16);
+
+      // 顯示連線模式狀態
+      const modeEl = document.getElementById('modeIndicator');
+      if (GAS_API_URL && GAS_API_URL.startsWith('http')) {
+        modeEl.innerHTML = '🟢 已連線至 Google 雲端資料庫 (GAS API)';
+      } else {
+        modeEl.innerHTML = '🟡 目前為 CodePen 本地模擬模式（填入 GAS_API_URL 即可正式存檔）';
+      }
+
+      // 檢查網址是否有 ?poll=P... 參數
+      const urlParams = new URLSearchParams(window.location.search);
+      const pollId = urlParams.get('poll');
+      if (pollId) {
+        loadPoll(pollId);
+      } else {
+        switchView('create');
+      }
+    });
+
+    // 切換視圖 ('create' 或 'vote')
+    function switchView(viewName) {
+      const createView = document.getElementById('createView');
+      const voteView = document.getElementById('voteView');
+      const tabCreate = document.getElementById('tabCreate');
+      const tabVote = document.getElementById('tabVote');
+
+      if (viewName === 'create') {
+        createView.classList.remove('hidden');
+        voteView.classList.add('hidden');
+        tabCreate.className = "px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-500/20 text-cyan-200 font-bold transition";
+        tabVote.className = "px-3 py-1.5 rounded-lg border border-cyan-400/30 bg-slate-900/70 text-cyan-400/80 hover:border-cyan-400 transition";
+        if (state.timerInterval) clearInterval(state.timerInterval);
+      } else {
+        createView.classList.add('hidden');
+        voteView.classList.remove('hidden');
+        tabVote.className = "px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-500/20 text-cyan-200 font-bold transition";
+        tabCreate.className = "px-3 py-1.5 rounded-lg border border-cyan-400/30 bg-slate-900/70 text-cyan-400/80 hover:border-cyan-400 transition";
+      }
+    }
+
+    // CodePen 測試輔助：手動輸入 Poll ID
+    function promptLoadPoll() {
+      const defaultId = state.currentPollId || 'P_DEMO';
+      const inputId = prompt('請輸入投票編號 (例如 P1730000000，或直接按確定載入示範對決)：', defaultId);
+      if (inputId && inputId.trim()) {
+        loadPoll(inputId.trim());
+      }
+    }
+
+    // 1. 圖片選擇與 Canvas 1:1 置中裁切 + 800px 壓縮
+    function handleImageSelect(event, option) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById('cropCanvas');
+          const ctx = canvas.getContext('2d');
+          const targetSize = 800; // 對應 GAS 縮圖與傳輸最佳化尺寸
+          canvas.width = targetSize;
+          canvas.height = targetSize;
+
+          // 計算 1:1 置中裁切座標
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.clearRect(0, 0, targetSize, targetSize);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+          // 壓縮為 JPEG (品質 0.82)
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
+
+          if (option === 'A') {
+            state.imgA = compressedBase64;
+            document.getElementById('previewA').src = compressedBase64;
+            document.getElementById('previewA').classList.remove('hidden');
+            document.getElementById('placeholderA').classList.add('hidden');
+          } else {
+            state.imgB = compressedBase64;
+            document.getElementById('previewB').src = compressedBase64;
+            document.getElementById('previewB').classList.remove('hidden');
+            document.getElementById('placeholderB').classList.add('hidden');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 2. 建立投票 (POST action: "create")
+    async function createPoll() {
+      const title = document.getElementById('pollTitle').value.trim();
+      const deadlineVal = document.getElementById('pollDeadline').value;
+
+      if (!title) return alert('請輸入對決主題！');
+      if (!state.imgA || !state.imgB) return alert('請先拍攝或上傳 A 與 B 兩張照片！');
+      if (!deadlineVal) return alert('請設定開票截止時間！');
+
+      const pollId = 'P' + Date.now();
+      const deadlineISO = new Date(deadlineVal).toISOString();
+
+      showLoading('正在將照片氣場傳送至 Google Drive...');
+
+      try {
+        if (GAS_API_URL && GAS_API_URL.startsWith('http')) {
+          // 正式連線 GAS API
+          const response = await fetch(GAS_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'create',
+              pollId: pollId,
+              title: title,
+              imgA: state.imgA,
+              imgB: state.imgB,
+              deadline: deadlineISO
+            })
+          });
+          const res = await response.json();
+          if (!res.success) throw new Error(res.error || '建立失敗');
+        } else {
+          // CodePen 本地模擬模式：存入 localStorage
+          const mockData = {
+            id: pollId,
+            title: title,
+            imgA: state.imgA,
+            imgB: state.imgB,
+            votesA: 0,
+            votesB: 0,
+            status: 'open',
+            deadline: deadlineISO
+          };
+          localStorage.setItem('mock_poll_' + pollId, JSON.stringify(mockData));
+          await new Promise(r => setTimeout(r, 800)); // 模擬網路延遲感
+        }
+
+        // 更新網址列參數（若在一般網頁環境）
+        try {
+          const newUrl = window.location.pathname + '?poll=' + pollId;
+          window.history.pushState({ path: newUrl }, '', newUrl);
+        } catch (e) { /* CodePen iframe 環境略過 pushState */ }
+
+        hideLoading();
+        loadPoll(pollId);
+
+      } catch (err) {
+        hideLoading();
+        alert('建立投票發生錯誤：' + err.message);
+      }
+    }
+
+    // 3. 讀取投票資料 (GET ?poll=...)
+    async function loadPoll(pollId) {
+      showLoading('戰力探測器讀取數據中...');
+      state.currentPollId = pollId;
+      state.hasVoted = localStorage.getItem('voted_' + pollId) === 'true';
+
+      try {
+        let data;
+        if (GAS_API_URL && GAS_API_URL.startsWith('http')) {
+          const response = await fetch(`${GAS_API_URL}?poll=${encodeURIComponent(pollId)}`);
+          data = await response.json();
+          if (data.error) throw new Error(data.error);
+        } else {
+          // 本地模擬讀取
+          const saved = localStorage.getItem('mock_poll_' + pollId);
+          if (saved) {
+            data = JSON.parse(saved);
+          } else {
+            // 若輸入 P_DEMO 或不存在的 ID，提供一組預設示範資料方便測試
+            data = {
+              id: pollId,
+              title: '【示範戰場】今晚宵夜終極二選一！',
+              imgA: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=600&fit=crop',
+              imgB: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&h=600&fit=crop',
+              votesA: 12,
+              votesB: 15,
+              status: 'open',
+              deadline: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+            };
+            localStorage.setItem('mock_poll_' + pollId, JSON.stringify(data));
+          }
+        }
+
+        state.pollData = data;
+        renderVoteScreen();
+        switchView('vote');
+      } catch (err) {
+        alert('讀取投票失敗：' + err.message);
+        switchView('create');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // 4. 渲染投票與開票畫面
+    function renderVoteScreen() {
+      const data = state.pollData;
+      document.getElementById('displayTitle').textContent = data.title;
+      document.getElementById('voteImgA').src = data.imgA;
+      document.getElementById('voteImgB').src = data.imgB;
+
+      // 產生分享連結
+      const baseUrl = window.location.href.split('?')[0];
+      document.getElementById('shareUrlText').textContent = `${baseUrl}?poll=${data.id}`;
+
+      // 啟動倒數計時器
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      updateCountdownAndStatus();
+      state.timerInterval = setInterval(updateCountdownAndStatus, 1000);
+    }
+
+    // 即時倒數與開票狀態判定
+    function updateCountdownAndStatus() {
+      const data = state.pollData;
+      if (!data) return;
+
+      const now = new Date();
+      const deadline = data.deadline ? new Date(data.deadline) : null;
+      const isExpired = deadline && (now >= deadline);
+      const isRevealed = data.status === 'revealed' || isExpired;
+
+      const timerEl = document.getElementById('countdownTimer');
+      const statusBadge = document.getElementById('statusBadge');
+
+      if (isRevealed) {
+        clearInterval(state.timerInterval);
+        timerEl.textContent = '00 : 00 : 00 (已開票)';
+        timerEl.classList.replace('text-cyan-200', 'text-amber-400');
+        statusBadge.textContent = '🏆 勝負已分・正式開票';
+        statusBadge.className = 'inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 border border-amber-400 text-amber-300 mb-2';
+        showRevealResults();
+      } else {
+        // 計算剩餘時間
+        const diff = deadline - now;
+        const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+        const mins = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+        const secs = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        timerEl.textContent = `${hrs} : ${mins} : ${secs}`;
+
+        // 尚未開票：顯示投票按鈕，隱藏票數條
+        document.getElementById('resultBoxA').classList.add('hidden');
+        document.getElementById('resultBoxB').classList.add('hidden');
+        document.getElementById('winnerTagA').classList.add('hidden');
+        document.getElementById('winnerTagB').classList.add('hidden');
+
+        const btnA = document.getElementById('btnVoteA');
+        const btnB = document.getElementById('btnVoteB');
+        btnA.classList.remove('hidden');
+        btnB.classList.remove('hidden');
+
+        if (state.hasVoted) {
+          btnA.textContent = '✅ 已灌注神之氣';
+          btnB.textContent = '✅ 已灌注神之氣';
+          btnA.disabled = true;
+          btnB.disabled = true;
+          btnA.classList.add('opacity-60', 'cursor-not-allowed');
+          btnB.classList.add('opacity-60', 'cursor-not-allowed');
+        } else {
+          btnA.textContent = '⚡ 投給 A 選手';
+          btnB.textContent = '⚡ 投給 B 選手';
+          btnA.disabled = false;
+          btnB.disabled = false;
+          btnA.classList.remove('opacity-60', 'cursor-not-allowed');
+          btnB.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
+      }
+    }
+
+    // 顯示開票百分比與戰力能量條
+    function showRevealResults() {
+      const data = state.pollData;
+      const vA = Number(data.votesA || 0);
+      const vB = Number(data.votesB || 0);
+      const total = vA + vB;
+
+      const pctA = total === 0 ? 0 : Math.round((vA / total) * 100);
+      const pctB = total === 0 ? 0 : (100 - pctA);
+
+      // 隱藏投票按鈕，顯示結果進度條
+      document.getElementById('btnVoteA').classList.add('hidden');
+      document.getElementById('btnVoteB').classList.add('hidden');
+      document.getElementById('resultBoxA').classList.remove('hidden');
+      document.getElementById('resultBoxB').classList.remove('hidden');
+
+      document.getElementById('percentA').textContent = `${pctA}%`;
+      document.getElementById('countA').textContent = `${vA} 票`;
+      document.getElementById('percentB').textContent = `${pctB}%`;
+      document.getElementById('countB').textContent = `${vB} 票`;
+
+      setTimeout(() => {
+        document.getElementById('barA').style.width = `${pctA}%`;
+        document.getElementById('barB').style.width = `${pctB}%`;
+      }, 100);
+
+      // 標示勝出者皇冠
+      if (vA > vB) {
+        document.getElementById('winnerTagA').classList.remove('hidden');
+        document.getElementById('cardA').classList.add('border-amber-400', 'shadow-[0_0_25px_rgba(251,191,36,0.5)]');
+      } else if (vB > vA) {
+        document.getElementById('winnerTagB').classList.remove('hidden');
+        document.getElementById('cardB').classList.add('border-amber-400', 'shadow-[0_0_25px_rgba(251,191,36,0.5)]');
+      }
+    }
+
+    // 5. 執行投票 (POST action: "vote")
+    async function castVote(choice) {
+      const data = state.pollData;
+      if (!data) return;
+
+      const isExpired = data.deadline && (new Date() >= new Date(data.deadline));
+      if (data.status === 'revealed' || isExpired) {
+        return alert('投票已經截止開票囉！');
+      }
+      if (state.hasVoted) {
+        return alert('你已經投過票囉！每位戰士只能灌注一次氣場。');
+      }
+
+      showLoading(`正在將力量灌注給 ${choice} 選手...`);
+
+      try {
+        if (GAS_API_URL && GAS_API_URL.startsWith('http')) {
+          const response = await fetch(GAS_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'vote',
+              pollId: data.id,
+              choice: choice
+            })
+          });
+          const res = await response.json();
+          if (!res.success) throw new Error(res.error || '投票失敗');
+        } else {
+          // 本地模擬計票
+          if (choice === 'A') data.votesA += 1;
+          else data.votesB += 1;
+          localStorage.setItem('mock_poll_' + data.id, JSON.stringify(data));
+          await new Promise(r => setTimeout(r, 400));
+        }
+
+        state.hasVoted = true;
+        localStorage.setItem('voted_' + data.id, 'true');
+        hideLoading();
+        updateCountdownAndStatus();
+        alert(`🔥 投票成功！已將神之氣灌注給 ${choice} 選手，請等待倒數結束開票！`);
+
+      } catch (err) {
+        hideLoading();
+        alert('投票失敗：' + err.message);
+        loadPoll(data.id); // 重新同步最新狀態
+      }
+    }
+
+    // 6. 右上角隱藏彩蛋：房主提前強制開票 (POST action: "reveal")
+    document.getElementById('adminEggBtn').addEventListener('click', async () => {
+      if (!state.currentPollId || document.getElementById('voteView').classList.contains('hidden')) {
+        alert('🔮【神之領域彩蛋】請先進入一個進行中的投票戰場，點擊此四星球即可提前結束並強制開票！');
+        return;
+      }
+
+      const confirmReveal = confirm('⚡【房主隱藏權限】確定要提前結束倒數，並立即公開最終開票結果嗎？');
+      if (!confirmReveal) return;
+
+      showLoading('正在釋放界王神之力・強制開票中...');
+
+      try {
+        if (GAS_API_URL && GAS_API_URL.startsWith('https://script.google.com/macros/s/AKfycbxW4fPAgBQ5dq73JaJo76uxmUMSOrRHmo6dFhzp4w6RLWI01yM-w-V9Wn6Wkv2PSkVKLQ/exec')) {
+          const response = await fetch(GAS_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'reveal',
+              pollId: state.currentPollId
+            })
+          });
+          const res = await response.json();
+          if (!res.success) throw new Error(res.error || '開票失敗');
+          await loadPoll(state.currentPollId); // 重新抓最新票數與狀態
+        } else {
+          state.pollData.status = 'revealed';
+          localStorage.setItem('mock_poll_' + state.currentPollId, JSON.stringify(state.pollData));
+          updateCountdownAndStatus();
+        }
+      } catch (err) {
+        alert('開票發生錯誤：' + err.message);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // 複製分享連結
+    function copyShareUrl() {
+      const urlText = document.getElementById('shareUrlText').textContent;
+      navigator.clipboard.writeText(urlText).then(() => {
+        alert('📋 專屬戰場連結已複製！快傳到群組邀請好友投票吧！');
+      }).catch(() => {
+        prompt('請手動複製以下連結：', urlText);
+      });
+    }
+
+    function showLoading(text) {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
